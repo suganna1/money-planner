@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Money Planner">
+  <meta name="description" content="Six money rules of thumb from your monthly take-home pay. Saved on this phone only.">
+  <title>Money Planner</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="eyebrow">Kelvin Osazee</div>
+      <h1>Money Planner</h1>
+      <p class="lead">Enter your monthly take-home pay and spending. Targets update as you type, and stay on this phone only.</p>
+    </header>
+
+    <main>
+      <section class="inputs">
+        <div class="field">
+          <label for="income">Monthly take-home pay</label>
+          <div class="money-input">
+            <span>£</span>
+            <input id="income" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+          </div>
+        </div>
+        <div class="field">
+          <label for="spending">Actual monthly spending</label>
+          <div class="money-input">
+            <span>£</span>
+            <input id="spending" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="results" hidden>
+        <h2>Your targets</h2>
+
+        <article class="card" id="card-replace">
+          <div class="k">Invested to replace your pay</div>
+          <div class="v" id="val-replace">—</div>
+          <p class="hint">Income × 300. A rough goal, based on the US 4% rule — not a promise.</p>
+        </article>
+
+        <article class="card" id="card-living">
+          <div class="k">Max living costs</div>
+          <div class="v" id="val-living">—</div>
+          <p class="hint">Income × 0.5. Housing, groceries, transport and bills. Rent sits inside this.</p>
+          <div class="field actual">
+            <label for="actual-living">What you really spend</label>
+            <div class="money-input">
+              <span>£</span>
+              <input id="actual-living" type="number" inputmode="decimal" min="0" step="0.01" placeholder="optional">
+            </div>
+          </div>
+          <div class="status" id="status-living"></div>
+        </article>
+
+        <article class="card" id="card-rent">
+          <div class="k">Max rent or mortgage</div>
+          <div class="v" id="val-rent">—</div>
+          <p class="hint">Income × 0.35. This sits inside the 50% living-costs limit.</p>
+          <div class="field actual">
+            <label for="actual-rent">What you really spend</label>
+            <div class="money-input">
+              <span>£</span>
+              <input id="actual-rent" type="number" inputmode="decimal" min="0" step="0.01" placeholder="optional">
+            </div>
+          </div>
+          <div class="status" id="status-rent"></div>
+        </article>
+
+        <article class="card" id="card-fun">
+          <div class="k">Guilt-free fun money</div>
+          <div class="v" id="val-fun">—</div>
+          <p class="hint">Income × 0.05.</p>
+          <div class="field actual">
+            <label for="actual-fun">What you really spend</label>
+            <div class="money-input">
+              <span>£</span>
+              <input id="actual-fun" type="number" inputmode="decimal" min="0" step="0.01" placeholder="optional">
+            </div>
+          </div>
+          <div class="status" id="status-fun"></div>
+        </article>
+
+        <article class="card" id="card-invest">
+          <div class="k">Invest every month</div>
+          <div class="v" id="val-invest">—</div>
+          <p class="hint">Income × 0.20.</p>
+          <div class="field actual">
+            <label for="actual-invest">What you really invest</label>
+            <div class="money-input">
+              <span>£</span>
+              <input id="actual-invest" type="number" inputmode="decimal" min="0" step="0.01" placeholder="optional">
+            </div>
+          </div>
+          <div class="status" id="status-invest"></div>
+        </article>
+
+        <article class="card" id="card-emergency">
+          <div class="k">Minimum emergency savings</div>
+          <div class="v" id="val-emergency">—</div>
+          <p class="hint">Monthly expenses × 3.</p>
+        </article>
+
+        <article class="card spare" id="card-spare">
+          <div class="k">Spare</div>
+          <div class="v" id="val-spare">—</div>
+          <p class="hint" id="hint-spare">The 25% left over, so every pound is accounted for.</p>
+          <div class="actual-spare" id="actual-spare" hidden></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">Rules of thumb, not financial advice.</footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
