@@ -136,9 +136,9 @@ function closeLogForm(kind) {
   editingMonth[kind] = null;
 }
 
-function openLogForm(kind, month, amount) {
+function openLogForm(kind, month, amount, isEdit) {
   const cfg = KINDS[kind];
-  editingMonth[kind] = month && logs[kind][month] != null ? month : null;
+  editingMonth[kind] = isEdit ? month : null;
   $(cfg.monthId).value = month || currentMonth();
   $(cfg.amountId).value = amount != null ? String(amount) : "";
   $(cfg.formId).hidden = false;
@@ -328,7 +328,7 @@ function bindLog(kind) {
   $(cfg.logBtnId).addEventListener("click", () => {
     const month = currentMonth();
     const existing = logs[kind][month];
-    openLogForm(kind, month, existing != null ? existing : null);
+    openLogForm(kind, month, existing != null ? existing : null, false);
   });
   $("save-" + kind).addEventListener("click", () => saveLogEntry(kind));
   $("cancel-" + kind).addEventListener("click", () => closeLogForm(kind));
@@ -339,7 +339,7 @@ function bindLog(kind) {
     if (!li) return;
     const month = li.dataset.month;
     if (btn.classList.contains("log-edit")) {
-      openLogForm(kind, month, logs[kind][month]);
+      openLogForm(kind, month, logs[kind][month], true);
     } else if (btn.classList.contains("log-delete")) {
       deleteLogEntry(kind, month);
     }
