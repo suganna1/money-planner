@@ -1,8 +1,10 @@
 const STORAGE_KEY = "money-planner-v1";
 const LOG_KEY = "money-planner-logs-v1";
+const FUEL_DEFAULT = 140;
 const FIELDS = [
   "income",
   "spending",
+  "fuel",
   "actual-living",
   "actual-fun",
   "actual-invest"
@@ -62,6 +64,7 @@ function load() {
   } catch (err) {
     // Ignore unreadable local data and start fresh.
   }
+  if ($("fuel").value === "") $("fuel").value = String(FUEL_DEFAULT);
 }
 
 function save() {

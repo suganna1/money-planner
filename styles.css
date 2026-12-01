@@ -171,6 +171,29 @@ h1 {
   line-height: 1.45;
 }
 
+.fuel-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.fuel-line label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.fuel-line .money-input {
+  width: 130px;
+  flex: 0 0 auto;
+  background: var(--card);
+}
+
 .card .field.actual { margin-top: 12px; }
 
 .card .field.actual .money-input {
