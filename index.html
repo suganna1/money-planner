@@ -41,6 +41,29 @@
       </section>
 
       <section id="results" class="results" hidden>
+        <h2>Your main targets</h2>
+
+        <article class="card main" id="card-invest">
+          <div class="k">Invest every month</div>
+          <div class="v" id="val-invest">—</div>
+          <p class="hint">Income × 0.20.</p>
+          <div class="field actual">
+            <label for="actual-invest">What you really invest</label>
+            <div class="money-input">
+              <span>£</span>
+              <input id="actual-invest" type="number" inputmode="decimal" min="0" step="0.01" placeholder="optional">
+            </div>
+          </div>
+          <div class="status" id="status-invest"></div>
+        </article>
+
+        <article class="card main spare" id="card-spare">
+          <div class="k">Spare</div>
+          <div class="v" id="val-spare">—</div>
+          <p class="hint" id="hint-spare">The 25% left over, so every pound is accounted for.</p>
+          <div class="actual-spare" id="actual-spare" hidden></div>
+        </article>
+
         <h2>Your targets</h2>
 
         <article class="card" id="card-replace">
@@ -91,31 +114,10 @@
           <div class="status" id="status-fun"></div>
         </article>
 
-        <article class="card" id="card-invest">
-          <div class="k">Invest every month</div>
-          <div class="v" id="val-invest">—</div>
-          <p class="hint">Income × 0.20.</p>
-          <div class="field actual">
-            <label for="actual-invest">What you really invest</label>
-            <div class="money-input">
-              <span>£</span>
-              <input id="actual-invest" type="number" inputmode="decimal" min="0" step="0.01" placeholder="optional">
-            </div>
-          </div>
-          <div class="status" id="status-invest"></div>
-        </article>
-
         <article class="card" id="card-emergency">
           <div class="k">Minimum emergency savings</div>
           <div class="v" id="val-emergency">—</div>
           <p class="hint">Monthly expenses × 3.</p>
-        </article>
-
-        <article class="card spare" id="card-spare">
-          <div class="k">Spare</div>
-          <div class="v" id="val-spare">—</div>
-          <p class="hint" id="hint-spare">The 25% left over, so every pound is accounted for.</p>
-          <div class="actual-spare" id="actual-spare" hidden></div>
         </article>
       </section>
     </main>

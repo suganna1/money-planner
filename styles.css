@@ -118,6 +118,26 @@ h1 {
   text-transform: uppercase;
 }
 
+.results h2:first-child {
+  color: var(--orange);
+}
+
+.card.main {
+  padding: 18px 16px;
+  border-color: rgba(255, 122, 26, 0.5);
+  background: linear-gradient(180deg, var(--card) 0%, var(--orange-dim) 100%);
+  box-shadow: 0 0 0 1px rgba(255, 122, 26, 0.18);
+}
+.card.main .k {
+  font-size: 13px;
+  color: var(--orange-2);
+}
+.card.main .v {
+  font-size: 44px;
+  color: var(--orange);
+  margin-top: 6px;
+}
+
 .card {
   background: var(--card);
   border: 1px solid var(--line);
