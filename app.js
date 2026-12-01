@@ -1,4 +1,5 @@
 const STORAGE_KEY = "money-planner-v1";
+const LOG_KEY = "money-planner-logs-v1";
 const FIELDS = [
   "income",
   "spending",
@@ -7,6 +8,30 @@ const FIELDS = [
   "actual-fun",
   "actual-invest"
 ];
+
+const KINDS = {
+  invest: {
+    totalId: "total-invest",
+    listId: "list-invest",
+    formId: "form-invest",
+    monthId: "month-invest",
+    amountId: "amount-invest",
+    logBtnId: "log-invest",
+    totalLabel: "Total invested"
+  },
+  spare: {
+    totalId: "total-spare",
+    listId: "list-spare",
+    formId: "form-spare",
+    monthId: "month-spare",
+    amountId: "amount-spare",
+    logBtnId: "log-spare",
+    totalLabel: "Total saved"
+  }
+};
+
+let logs = { invest: {}, spare: {} };
+const editingMonth = { invest: null, spare: null };
 
 function $(id) {
   return document.getElementById(id);
@@ -51,6 +76,156 @@ function save() {
   } catch (err) {
     // Storage may be full or blocked; the numbers still show on screen.
   }
+}
+
+function emptyLogs() {
+  return { invest: {}, spare: {} };
+}
+
+function loadLogs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOG_KEY) || "null");
+    if (!saved || typeof saved !== "object") return emptyLogs();
+    const next = emptyLogs();
+    for (const kind of ["invest", "spare"]) {
+      const src = saved[kind];
+      if (!src || typeof src !== "object" || Array.isArray(src)) continue;
+      for (const [month, amount] of Object.entries(src)) {
+        const n = Number(amount);
+        if (/^\d{4}-\d{2}$/.test(month) && Number.isFinite(n) && n >= 0) {
+          next[kind][month] = Math.round(n * 100) / 100;
+        }
+      }
+    }
+    return next;
+  } catch (err) {
+    return emptyLogs();
+  }
+}
+
+function saveLogs() {
+  try {
+    localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+  } catch (err) {
+    // Storage may be full or blocked; the list still shows on screen.
+  }
+}
+
+function currentMonth() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+
+function formatMonth(ym) {
+  const match = /^(\d{4})-(\d{2})$/.exec(ym);
+  if (!match) return ym;
+  return new Date(Number(match[1]), Number(match[2]) - 1, 1)
+    .toLocaleString("en-GB", { month: "short", year: "numeric" });
+}
+
+function logTotal(kind) {
+  return Object.values(logs[kind]).reduce((sum, n) => sum + n, 0);
+}
+
+function closeLogForm(kind) {
+  const cfg = KINDS[kind];
+  $(cfg.formId).hidden = true;
+  $(cfg.logBtnId).hidden = false;
+  $(cfg.monthId).value = "";
+  $(cfg.amountId).value = "";
+  editingMonth[kind] = null;
+}
+
+function openLogForm(kind, month, amount) {
+  const cfg = KINDS[kind];
+  editingMonth[kind] = month && logs[kind][month] != null ? month : null;
+  $(cfg.monthId).value = month || currentMonth();
+  $(cfg.amountId).value = amount != null ? String(amount) : "";
+  $(cfg.formId).hidden = false;
+  $(cfg.logBtnId).hidden = true;
+  $(cfg.amountId).focus();
+}
+
+function renderLog(kind) {
+  const cfg = KINDS[kind];
+  $(cfg.totalId).textContent = cfg.totalLabel + ": " + gbp(logTotal(kind));
+  const list = $(cfg.listId);
+  list.replaceChildren();
+  const months = Object.keys(logs[kind]).sort();
+  list.hidden = months.length === 0;
+  for (const month of months) {
+    const amount = logs[kind][month];
+    const li = document.createElement("li");
+    li.dataset.month = month;
+
+    const monthEl = document.createElement("span");
+    monthEl.className = "log-month";
+    monthEl.textContent = formatMonth(month);
+
+    const amountEl = document.createElement("span");
+    amountEl.className = "log-amount";
+    amountEl.textContent = gbp(amount);
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "log-edit";
+    editBtn.textContent = "Edit";
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "log-delete";
+    deleteBtn.textContent = "Delete";
+
+    li.append(monthEl, amountEl, editBtn, deleteBtn);
+    list.append(li);
+  }
+}
+
+function renderLogs() {
+  renderLog("invest");
+  renderLog("spare");
+}
+
+function saveLogEntry(kind) {
+  const cfg = KINDS[kind];
+  const month = $(cfg.monthId).value;
+  const amount = readNumber(cfg.amountId);
+  if (!/^\d{4}-\d{2}$/.test(month)) {
+    $(cfg.monthId).focus();
+    return;
+  }
+  if (amount == null) {
+    $(cfg.amountId).focus();
+    return;
+  }
+
+  const existing = logs[kind][month];
+  const fromEdit = editingMonth[kind];
+  const replacingOther = existing != null && fromEdit !== month;
+
+  if (replacingOther) {
+    const ok = confirm(
+      "Replace " + formatMonth(month) + " (" + gbp(existing) + ") with " + gbp(amount) + "?"
+    );
+    if (!ok) return;
+  }
+
+  logs[kind][month] = amount;
+  if (fromEdit && fromEdit !== month) delete logs[kind][fromEdit];
+  saveLogs();
+  closeLogForm(kind);
+  renderLog(kind);
+}
+
+function deleteLogEntry(kind, month) {
+  const existing = logs[kind][month];
+  if (existing == null) return;
+  const ok = confirm("Delete " + formatMonth(month) + " (" + gbp(existing) + ")?");
+  if (!ok) return;
+  delete logs[kind][month];
+  if (editingMonth[kind] === month) closeLogForm(kind);
+  saveLogs();
+  renderLog(kind);
 }
 
 function setStatus(cardId, statusId, tone, text) {
@@ -139,6 +314,8 @@ function render() {
     actualSpareEl.hidden = true;
     actualSpareEl.textContent = "";
   }
+
+  renderLogs();
 }
 
 function onChange() {
@@ -146,12 +323,39 @@ function onChange() {
   render();
 }
 
+function bindLog(kind) {
+  const cfg = KINDS[kind];
+  $(cfg.logBtnId).addEventListener("click", () => {
+    const month = currentMonth();
+    const existing = logs[kind][month];
+    openLogForm(kind, month, existing != null ? existing : null);
+  });
+  $("save-" + kind).addEventListener("click", () => saveLogEntry(kind));
+  $("cancel-" + kind).addEventListener("click", () => closeLogForm(kind));
+  $(cfg.listId).addEventListener("click", (event) => {
+    const btn = event.target.closest("button");
+    if (!btn) return;
+    const li = btn.closest("li");
+    if (!li) return;
+    const month = li.dataset.month;
+    if (btn.classList.contains("log-edit")) {
+      openLogForm(kind, month, logs[kind][month]);
+    } else if (btn.classList.contains("log-delete")) {
+      deleteLogEntry(kind, month);
+    }
+  });
+}
+
 function init() {
   load();
+  logs = loadLogs();
   for (const id of FIELDS) {
     $(id).addEventListener("input", onChange);
   }
+  bindLog("invest");
+  bindLog("spare");
   render();
+  renderLogs();
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").then((reg) => { reg.update(); });
