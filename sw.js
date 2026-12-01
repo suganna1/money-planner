@@ -1,4 +1,4 @@
-const CACHE = "money-planner-v5";
+const CACHE = "money-planner-v6";
 const ASSETS = [
   "./",
   "./index.html",

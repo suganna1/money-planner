@@ -4,7 +4,6 @@ const FIELDS = [
   "income",
   "spending",
   "actual-living",
-  "actual-rent",
   "actual-fun",
   "actual-invest"
 ];
@@ -67,6 +66,15 @@ function load() {
 
 function save() {
   const data = {};
+  try {
+    const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (existing && typeof existing === "object") {
+      // Keep previously saved fields, including ones no longer shown.
+      Object.assign(data, existing);
+    }
+  } catch (err) {
+    // Ignore unreadable local data.
+  }
   for (const id of FIELDS) data[id] = $(id).value;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -301,7 +309,6 @@ function render() {
   results.hidden = false;
 
   const living = income * 0.5;
-  const rent = income * 0.35;
   const fun = income * 0.05;
   const invest = income * 0.2;
   const replace = income * 300;
@@ -310,7 +317,6 @@ function render() {
 
   $("val-replace").textContent = gbp(replace);
   $("val-living").textContent = gbp(living);
-  $("val-rent").textContent = gbp(rent);
   $("val-fun").textContent = gbp(fun);
   $("val-invest").textContent = gbp(invest);
   $("val-emergency").textContent = emergency == null ? "—" : gbp(emergency);
@@ -318,7 +324,6 @@ function render() {
   $("hint-spare").textContent = "The 25% left over, so every pound is accounted for.";
 
   const actualLiving = readNumber("actual-living");
-  const actualRent = readNumber("actual-rent");
   const actualFun = readNumber("actual-fun");
   const actualInvest = readNumber("actual-invest");
 
@@ -326,12 +331,6 @@ function render() {
   else {
     const s = ceilingStatus(actualLiving, living);
     setStatus("card-living", "status-living", s.tone, s.label);
-  }
-
-  if (actualRent == null) setStatus("card-rent", "status-rent", null, "");
-  else {
-    const s = ceilingStatus(actualRent, rent);
-    setStatus("card-rent", "status-rent", s.tone, s.label);
   }
 
   if (actualFun == null) setStatus("card-fun", "status-fun", null, "");
