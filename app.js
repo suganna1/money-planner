@@ -13,25 +13,22 @@ const KINDS = {
   invest: {
     totalId: "total-invest",
     listId: "list-invest",
-    formId: "form-invest",
-    monthId: "month-invest",
-    amountId: "amount-invest",
-    logBtnId: "log-invest",
+    saveBtnId: "save-invest",
+    valueId: "val-invest",
     totalLabel: "Total invested"
   },
   spare: {
     totalId: "total-spare",
     listId: "list-spare",
-    formId: "form-spare",
-    monthId: "month-spare",
-    amountId: "amount-spare",
-    logBtnId: "log-spare",
+    saveBtnId: "save-spare",
+    valueId: "val-spare",
     totalLabel: "Total saved"
   }
 };
 
 let logs = { invest: {}, spare: {} };
-const editingMonth = { invest: null, spare: null };
+const savedTimers = { invest: null, spare: null };
+let toastTimer = null;
 
 function $(id) {
   return document.getElementById(id);
@@ -82,6 +79,20 @@ function emptyLogs() {
   return { invest: {}, spare: {} };
 }
 
+function parseEntry(value) {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    const n = Number(value.amount);
+    if (!Number.isFinite(n) || n < 0) return null;
+    const date = typeof value.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.date)
+      ? value.date
+      : null;
+    return { amount: Math.round(n * 100) / 100, date };
+  }
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) return null;
+  return { amount: Math.round(n * 100) / 100, date: null };
+}
+
 function loadLogs() {
   try {
     const saved = JSON.parse(localStorage.getItem(LOG_KEY) || "null");
@@ -90,11 +101,10 @@ function loadLogs() {
     for (const kind of ["invest", "spare"]) {
       const src = saved[kind];
       if (!src || typeof src !== "object" || Array.isArray(src)) continue;
-      for (const [month, amount] of Object.entries(src)) {
-        const n = Number(amount);
-        if (/^\d{4}-\d{2}$/.test(month) && Number.isFinite(n) && n >= 0) {
-          next[kind][month] = Math.round(n * 100) / 100;
-        }
+      for (const [month, value] of Object.entries(src)) {
+        if (!/^\d{4}-\d{2}$/.test(month)) continue;
+        const entry = parseEntry(value);
+        if (entry) next[kind][month] = entry;
       }
     }
     return next;
@@ -111,9 +121,15 @@ function saveLogs() {
   }
 }
 
-function currentMonth() {
+function todayISO() {
   const d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  return d.getFullYear() + "-"
+    + String(d.getMonth() + 1).padStart(2, "0") + "-"
+    + String(d.getDate()).padStart(2, "0");
+}
+
+function currentMonth() {
+  return todayISO().slice(0, 7);
 }
 
 function formatMonth(ym) {
@@ -123,27 +139,50 @@ function formatMonth(ym) {
     .toLocaleString("en-GB", { month: "short", year: "numeric" });
 }
 
+function formatEntryDate(month, entry) {
+  if (entry && entry.date) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(entry.date);
+    if (match) {
+      return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+        .toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    }
+  }
+  return formatMonth(month);
+}
+
+function logAmount(entry) {
+  return entry && typeof entry === "object" ? entry.amount : Number(entry);
+}
+
 function logTotal(kind) {
-  return Object.values(logs[kind]).reduce((sum, n) => sum + n, 0);
+  return Object.values(logs[kind]).reduce((sum, entry) => sum + logAmount(entry), 0);
 }
 
-function closeLogForm(kind) {
-  const cfg = KINDS[kind];
-  $(cfg.formId).hidden = true;
-  $(cfg.logBtnId).hidden = false;
-  $(cfg.monthId).value = "";
-  $(cfg.amountId).value = "";
-  editingMonth[kind] = null;
+function currentTarget(kind) {
+  const income = readNumber("income");
+  if (income == null) return null;
+  if (kind === "invest") return Math.round(income * 0.2 * 100) / 100;
+  const living = income * 0.5;
+  const fun = income * 0.05;
+  const invest = income * 0.2;
+  return Math.round((income - living - fun - invest) * 100) / 100;
 }
 
-function openLogForm(kind, month, amount, isEdit) {
-  const cfg = KINDS[kind];
-  editingMonth[kind] = isEdit ? month : null;
-  $(cfg.monthId).value = month || currentMonth();
-  $(cfg.amountId).value = amount != null ? String(amount) : "";
-  $(cfg.formId).hidden = false;
-  $(cfg.logBtnId).hidden = true;
-  $(cfg.amountId).focus();
+function showSaved(kind) {
+  const toast = $("toast");
+  toast.textContent = "Saved";
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 1600);
+
+  const btn = $(KINDS[kind].saveBtnId);
+  btn.textContent = "Saved";
+  btn.classList.add("just-saved");
+  clearTimeout(savedTimers[kind]);
+  savedTimers[kind] = setTimeout(() => {
+    btn.textContent = "Save";
+    btn.classList.remove("just-saved");
+  }, 1600);
 }
 
 function renderLog(kind) {
@@ -154,17 +193,17 @@ function renderLog(kind) {
   const months = Object.keys(logs[kind]).sort();
   list.hidden = months.length === 0;
   for (const month of months) {
-    const amount = logs[kind][month];
+    const entry = logs[kind][month];
     const li = document.createElement("li");
     li.dataset.month = month;
 
-    const monthEl = document.createElement("span");
-    monthEl.className = "log-month";
-    monthEl.textContent = formatMonth(month);
+    const dateEl = document.createElement("span");
+    dateEl.className = "log-date";
+    dateEl.textContent = formatEntryDate(month, entry);
 
     const amountEl = document.createElement("span");
     amountEl.className = "log-amount";
-    amountEl.textContent = gbp(amount);
+    amountEl.textContent = gbp(logAmount(entry));
 
     const editBtn = document.createElement("button");
     editBtn.type = "button";
@@ -176,7 +215,7 @@ function renderLog(kind) {
     deleteBtn.className = "log-delete";
     deleteBtn.textContent = "Delete";
 
-    li.append(monthEl, amountEl, editBtn, deleteBtn);
+    li.append(dateEl, amountEl, editBtn, deleteBtn);
     list.append(li);
   }
 }
@@ -186,44 +225,46 @@ function renderLogs() {
   renderLog("spare");
 }
 
-function saveLogEntry(kind) {
-  const cfg = KINDS[kind];
-  const month = $(cfg.monthId).value;
-  const amount = readNumber(cfg.amountId);
-  if (!/^\d{4}-\d{2}$/.test(month)) {
-    $(cfg.monthId).focus();
-    return;
-  }
-  if (amount == null) {
-    $(cfg.amountId).focus();
-    return;
-  }
-
-  const existing = logs[kind][month];
-  const fromEdit = editingMonth[kind];
-  const replacingOther = existing != null && fromEdit !== month;
-
-  if (replacingOther) {
-    const ok = confirm(
-      "Replace " + formatMonth(month) + " (" + gbp(existing) + ") with " + gbp(amount) + "?"
-    );
+function saveCurrent(kind) {
+  const amount = currentTarget(kind);
+  if (amount == null) return;
+  const today = todayISO();
+  const month = today.slice(0, 7);
+  if (logs[kind][month] != null) {
+    const ok = confirm("Already saved for " + formatMonth(month) + ". Replace?");
     if (!ok) return;
   }
-
-  logs[kind][month] = amount;
-  if (fromEdit && fromEdit !== month) delete logs[kind][fromEdit];
+  logs[kind][month] = { amount, date: today };
   saveLogs();
-  closeLogForm(kind);
+  renderLog(kind);
+  showSaved(kind);
+}
+
+function editLogEntry(kind, month) {
+  const existing = logs[kind][month];
+  if (existing == null) return;
+  const current = logAmount(existing);
+  const label = formatEntryDate(month, existing);
+  const raw = prompt("Edit amount for " + label, String(current));
+  if (raw == null) return;
+  const n = Number(String(raw).replace(/£/g, "").trim());
+  if (!Number.isFinite(n) || n < 0) return;
+  logs[kind][month] = {
+    amount: Math.round(n * 100) / 100,
+    date: existing.date || null
+  };
+  saveLogs();
   renderLog(kind);
 }
 
 function deleteLogEntry(kind, month) {
   const existing = logs[kind][month];
   if (existing == null) return;
-  const ok = confirm("Delete " + formatMonth(month) + " (" + gbp(existing) + ")?");
+  const ok = confirm(
+    "Delete " + formatEntryDate(month, existing) + " (" + gbp(logAmount(existing)) + ")?"
+  );
   if (!ok) return;
   delete logs[kind][month];
-  if (editingMonth[kind] === month) closeLogForm(kind);
   saveLogs();
   renderLog(kind);
 }
@@ -325,13 +366,7 @@ function onChange() {
 
 function bindLog(kind) {
   const cfg = KINDS[kind];
-  $(cfg.logBtnId).addEventListener("click", () => {
-    const month = currentMonth();
-    const existing = logs[kind][month];
-    openLogForm(kind, month, existing != null ? existing : null, false);
-  });
-  $("save-" + kind).addEventListener("click", () => saveLogEntry(kind));
-  $("cancel-" + kind).addEventListener("click", () => closeLogForm(kind));
+  $(cfg.saveBtnId).addEventListener("click", () => saveCurrent(kind));
   $(cfg.listId).addEventListener("click", (event) => {
     const btn = event.target.closest("button");
     if (!btn) return;
@@ -339,7 +374,7 @@ function bindLog(kind) {
     if (!li) return;
     const month = li.dataset.month;
     if (btn.classList.contains("log-edit")) {
-      openLogForm(kind, month, logs[kind][month], true);
+      editLogEntry(kind, month);
     } else if (btn.classList.contains("log-delete")) {
       deleteLogEntry(kind, month);
     }

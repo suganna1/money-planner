@@ -231,20 +231,31 @@ input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
-.btn, .btn-ghost {
-  display: block;
-  width: 100%;
-  text-align: center;
-  border-radius: 12px;
-  padding: 13px 14px;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-  border: 0;
-  margin-top: 12px;
+.main-fig-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
 }
-.btn { background: var(--orange); color: #1a0e04; }
-.btn-ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+
+.card.main .main-fig-row .v { margin-top: 0; flex: 1; min-width: 0; }
+
+.btn-save {
+  flex: 0 0 auto;
+  align-self: center;
+  background: var(--orange);
+  color: #1a0e04;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.btn-save.just-saved { background: var(--ok); color: #042016; }
 
 .month-log { margin-top: 14px; }
 
@@ -272,7 +283,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 .log-list li:last-child { border-bottom: 0; }
 
-.log-list .log-month { flex: 1; min-width: 0; }
+.log-list .log-date { flex: 1; min-width: 0; }
 .log-list .log-amount { white-space: nowrap; }
 
 .log-list button {
@@ -286,23 +297,19 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   cursor: pointer;
 }
 
-.month-log input[type="month"] {
-  width: 100%;
-  background: var(--bg-2);
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + var(--safe-bottom));
+  transform: translateX(-50%);
+  background: var(--card-2);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px 12px;
   color: var(--text);
-  color-scheme: dark;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 40;
+  display: none;
 }
-
-.log-form { margin-top: 8px; }
-
-.log-form-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.log-form-actions .btn,
-.log-form-actions .btn-ghost { margin-top: 12px; }
+.toast.show { display: block; }

@@ -45,7 +45,10 @@
 
         <article class="card main" id="card-invest">
           <div class="k">Invest every month</div>
-          <div class="v" id="val-invest">—</div>
+          <div class="main-fig-row">
+            <div class="v" id="val-invest">—</div>
+            <button type="button" class="btn-save" id="save-invest">Save</button>
+          </div>
           <p class="hint">Income × 0.20.</p>
           <div class="field actual">
             <label for="actual-invest">What you really invest</label>
@@ -58,53 +61,20 @@
           <div class="month-log" data-log="invest">
             <div class="log-total" id="total-invest">Total invested: £0</div>
             <ul class="log-list" id="list-invest"></ul>
-            <div class="log-form" id="form-invest" hidden>
-              <div class="field">
-                <label for="month-invest">Month</label>
-                <input id="month-invest" type="month">
-              </div>
-              <div class="field">
-                <label for="amount-invest">Amount invested</label>
-                <div class="money-input">
-                  <span>£</span>
-                  <input id="amount-invest" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
-                </div>
-              </div>
-              <div class="log-form-actions">
-                <button type="button" class="btn" id="save-invest">Save</button>
-                <button type="button" class="btn-ghost" id="cancel-invest">Cancel</button>
-              </div>
-            </div>
-            <button type="button" class="btn" id="log-invest">Log this month</button>
           </div>
         </article>
 
         <article class="card main spare" id="card-spare">
           <div class="k">Spare</div>
-          <div class="v" id="val-spare">—</div>
+          <div class="main-fig-row">
+            <div class="v" id="val-spare">—</div>
+            <button type="button" class="btn-save" id="save-spare">Save</button>
+          </div>
           <p class="hint" id="hint-spare">The 25% left over, so every pound is accounted for.</p>
           <div class="actual-spare" id="actual-spare" hidden></div>
           <div class="month-log" data-log="spare">
             <div class="log-total" id="total-spare">Total saved: £0</div>
             <ul class="log-list" id="list-spare"></ul>
-            <div class="log-form" id="form-spare" hidden>
-              <div class="field">
-                <label for="month-spare">Month</label>
-                <input id="month-spare" type="month">
-              </div>
-              <div class="field">
-                <label for="amount-spare">Amount saved</label>
-                <div class="money-input">
-                  <span>£</span>
-                  <input id="amount-spare" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
-                </div>
-              </div>
-              <div class="log-form-actions">
-                <button type="button" class="btn" id="save-spare">Save</button>
-                <button type="button" class="btn-ghost" id="cancel-spare">Cancel</button>
-              </div>
-            </div>
-            <button type="button" class="btn" id="log-spare">Log this month</button>
           </div>
         </article>
 
@@ -167,6 +137,7 @@
     </main>
 
     <footer class="footer">Rules of thumb, not financial advice.</footer>
+    <div class="toast" id="toast" role="status">Saved</div>
   </div>
   <script src="./app.js"></script>
 </body>
